@@ -23,6 +23,7 @@ def ask(req: AskRequest):
     try:
         sql = question_to_sql(req.question, schema)
     except Exception as e:
+        print("AI failed:", e)
         return {"error": f"AI se jawab nahi aaya: {e}"}
 
     # Safety check: only SELECT queries may run.

@@ -7,7 +7,7 @@ from groq import Groq
 # Load API keys from the .env file.
 load_dotenv()
 
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3-flash-preview")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 # Cache: remember SQL for questions already asked, to save API limit.
 _cache: dict[str, str] = {}
@@ -63,8 +63,9 @@ def question_to_sql(question: str, schema: str) -> str:
     prompt = _prompt(question, schema)
     try:
         sql = _gemini_sql(prompt)
-    except Exception:
-        # Gemini failed, so the backup AI answers.
+    except Exception as e:
+        # Log why Gemini failed, then let the backup AI answer.
+        print("Gemini failed:", e)
         sql = _groq_sql(prompt)
 
     _cache[key] = sql
