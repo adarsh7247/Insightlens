@@ -24,6 +24,8 @@ Rules:
 - Return ONLY the SQL query, no explanation, no markdown.
 - Only SELECT is allowed. Never INSERT, UPDATE, DELETE or DROP.
 - Use only columns that exist in the schema.
+- Use the exact values shown in the schema, including letter case.
+- "Alag" or "unique" means COUNT(DISTINCT that column).
 - Add LIMIT 100 if the question asks for many rows.
 - The question may be in Hinglish or English.
 

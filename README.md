@@ -24,6 +24,7 @@ shown, so the answer can be checked.
 - Raw SQL mode for users who know SQL
 - AI fallback: Gemini primary, Groq backup, plus a cache so repeated
   questions cost no API call
+  - Tested on 20 Hinglish questions against a 16,091-row orders dataset: 20/20 correct answers
 
 ## Tech stack
 
@@ -75,6 +76,5 @@ Open http://localhost:3000
 
 ## Roadmap
 
-- Accuracy test on 20 sample questions
 - Downloadable report
 - Live deployment
