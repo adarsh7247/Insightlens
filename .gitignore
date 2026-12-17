@@ -668,4 +668,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 .vscode/
+*.db!frontend/src/lib/
+!frontend/src/lib/**
 *.db

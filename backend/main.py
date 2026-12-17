@@ -23,4 +23,4 @@ app.include_router(ask.router)     # POST /ask    - Hinglish question
 # Health check: open http://127.0.0.1:8000 to see this message.
 @app.get("/")
 def home():
-    return {"message": "InsightLens backend chal raha hai", "status": "ok"}
+    return {"message": "InsightLens backend running", "status": "ok"}
