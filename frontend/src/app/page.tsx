@@ -5,6 +5,7 @@ import { useState } from "react";
 import DataTable from "@/components/DataTable";
 import Header from "@/components/Header";
 import QueryBox, { type QueryMode } from "@/components/QueryBox";
+import ResultChart from "@/components/ResultChart";
 import StatsBar from "@/components/StatsBar";
 import UploadBox from "@/components/UploadBox";
 import { askQuestion, runQuery, uploadCsv, type TableData } from "@/lib/api";
@@ -89,7 +90,10 @@ export default function Home() {
         )}
 
         {table ? (
-          <DataTable data={table} />
+          <>
+            <ResultChart data={table} />
+            <DataTable data={table} />
+          </>
         ) : (
           <section className="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
             <p className="font-medium text-gray-900">Jawab yaha dikhega</p>
