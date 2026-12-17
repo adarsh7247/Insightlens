@@ -2,66 +2,94 @@
 
 import { useState } from "react";
 
-type UploadResult = {
-  filename: string;
-  rows: number;
-  columns: string[];
-  preview: Record<string, string | number>[];
-};
+import DataTable from "@/components/DataTable";
+import Header from "@/components/Header";
+import QueryBox from "@/components/QueryBox";
+import StatsBar from "@/components/StatsBar";
+import UploadBox from "@/components/UploadBox";
+import { runQuery, uploadCsv, type TableData } from "@/lib/api";
+
+type FileInfo = { filename: string; rows: number; columns: number };
 
 export default function Home() {
-  const [result, setResult] = useState<UploadResult | null>(null);
+  const [fileInfo, setFileInfo] = useState<FileInfo | null>(null);
+  const [table, setTable] = useState<TableData | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  async function handleFile(file: File) {
     setError("");
-    const form = new FormData();
-    form.append("file", file);
     try {
-      const res = await fetch("http://127.0.0.1:8000/upload", {
-        method: "POST",
-        body: form,
+      const result = await uploadCsv(file);
+      setFileInfo({
+        filename: result.filename,
+        rows: result.rows,
+        columns: result.columns.length,
       });
-      if (!res.ok) throw new Error();
-      setResult(await res.json());
+      setTable({ columns: result.columns, rows: result.preview });
     } catch {
       setError("Upload nahi hua, backend chal raha hai kya check karo");
     }
   }
 
+  async function handleAsk(sql: string) {
+    setError("");
+    setLoading(true);
+    try {
+      setTable(await runQuery(sql));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Query nahi chali");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <main className="flex min-h-screen flex-col items-center gap-6 p-10">
-      <h1 className="text-4xl font-bold">InsightLens</h1>
-      <p>Apna CSV upload karo, data yahi dikhega</p>
-      <input type="file" accept=".csv" onChange={handleFile} />
-      {error && <p className="text-red-500">{error}</p>}
-      {result && (
-        <div className="w-full max-w-3xl">
-          <p className="mb-2">
-            {result.filename} — {result.rows} rows, {result.columns.length} columns
+    <div className="min-h-screen bg-gray-50">
+      <Header />
+      <main className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+            Apne data se sawal pucho
+          </h1>
+          <p className="mt-2 max-w-2xl text-gray-500">
+            CSV upload karo, sawal likho, aur jawab table me pao. Data
+            team ka intezaar khatm.
           </p>
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr>
-                {result.columns.map((c) => (
-                  <th key={c} className="border px-2 py-1 text-left">{c}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {result.preview.map((row, i) => (
-                <tr key={i}>
-                  {result.columns.map((c) => (
-                    <td key={c} className="border px-2 py-1">{String(row[c])}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
-      )}
-    </main>
+
+        <StatsBar data={fileInfo} />
+
+        <div className="grid gap-6 lg:grid-cols-5">
+          <div className="lg:col-span-2">
+            <UploadBox onFile={handleFile} />
+          </div>
+          <div className="lg:col-span-3">
+            <QueryBox onAsk={handleAsk} loading={loading} />
+          </div>
+        </div>
+
+        {error && (
+          <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
+        {table ? (
+          <DataTable data={table} />
+        ) : (
+          <section className="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
+            <p className="font-medium text-gray-900">Jawab yaha dikhega</p>
+            <p className="mt-1 text-sm text-gray-500">
+              Pehle CSV upload karo, phir sawal pucho
+            </p>
+          </section>
+        )}
+
+        <footer className="pt-4 text-center text-xs text-gray-400">
+          InsightLens — sirf SELECT query chalti hai, data surakshit rehta hai
+        </footer>
+      </main>
+    </div>
   );
 }
