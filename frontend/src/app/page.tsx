@@ -4,10 +4,11 @@ import { useState } from "react";
 
 import DataTable from "@/components/DataTable";
 import Header from "@/components/Header";
-import QueryBox from "@/components/QueryBox";
+import QueryBox, { type QueryMode } from "@/components/QueryBox";
 import StatsBar from "@/components/StatsBar";
 import UploadBox from "@/components/UploadBox";
-import { runQuery, uploadCsv, type TableData } from "@/lib/api";
+import { askQuestion, runQuery, uploadCsv, type TableData } from "@/lib/api";
+
 
 type FileInfo = { filename: string; rows: number; columns: number };
 
@@ -16,6 +17,7 @@ export default function Home() {
   const [table, setTable] = useState<TableData | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [generatedSql, setGeneratedSql] = useState("");
 
   async function handleFile(file: File) {
     setError("");
@@ -31,12 +33,18 @@ export default function Home() {
       setError("Upload nahi hua, backend chal raha hai kya check karo");
     }
   }
-
-  async function handleAsk(sql: string) {
+  async function handleAsk(text: string, mode: QueryMode) {
     setError("");
+    setGeneratedSql("");
     setLoading(true);
     try {
-      setTable(await runQuery(sql));
+      if (mode === "hinglish") {
+        const result = await askQuestion(text);
+        setGeneratedSql(result.sql);
+        setTable({ columns: result.columns, rows: result.rows });
+      } else {
+        setTable(await runQuery(text));
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Query nahi chali");
     } finally {
@@ -68,6 +76,11 @@ export default function Home() {
             <QueryBox onAsk={handleAsk} loading={loading} />
           </div>
         </div>
+        {generatedSql && (
+          <p className="rounded-lg border border-gray-200 bg-white px-4 py-3 font-mono text-xs text-gray-600">
+            AI ne SQL banaya: {generatedSql}
+          </p>
+        )}
 
         {error && (
           <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
