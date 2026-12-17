@@ -4,9 +4,9 @@ export default function DataTable({ data }: { data: TableData }) {
   return (
     <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
       <div className="flex items-center justify-between border-b border-gray-200 px-5 py-3">
-        <h2 className="font-semibold text-gray-900">Jawab</h2>
+        <h2 className="font-semibold text-gray-900">answer</h2>
         <span className="text-xs text-gray-500">
-          {data.rows.length} rows mile
+          {data.rows.length} rows
         </span>
       </div>
       <div className="max-h-96 overflow-auto">

@@ -28,6 +28,8 @@ Rules:
 - "Alag" or "unique" means COUNT(DISTINCT that column).
 - Add LIMIT 100 if the question asks for many rows.
 - The question may be in Hinglish or English.
+- If the question needs a column that is not in the schema, return exactly: NO_COLUMN
+- Never substitute a different column for the one asked.
 
 Question: {question}
 SQL:"""
@@ -57,8 +59,8 @@ def _groq_sql(prompt: str) -> str:
 
 
 def question_to_sql(question: str, schema: str) -> str:
-    # Same question again? Return the remembered SQL, no API call.
-    key = question.strip().lower()
+    # Cache key includes the schema, so a new file never reuses old SQL.
+    key = schema + "|" + question.strip().lower()
     if key in _cache:
         return _cache[key]
 

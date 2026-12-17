@@ -17,18 +17,25 @@ def ask(req: AskRequest):
     # Read the table structure so the AI knows the column names.
     schema = get_schema()
     if not schema:
-        return {"error": "Pehle CSV upload karo, data hi nahi hai"}
+        return {"error": "Upload a CSV first, there is no data yet"}
 
     # Ask the AI to convert the question into SQL.
     try:
         sql = question_to_sql(req.question, schema)
     except Exception as e:
         print("AI failed:", e)
-        return {"error": f"AI se jawab nahi aaya: {e}"}
+        return {"error": f"AI did not return an answer: {e}"}
+
+    # The AI says the asked column is not in this data.
+    if sql.strip().upper() == "NO_COLUMN":
+        return {
+            "error": "This information is not in the data. "
+            "The column asked for is not present in this file."
+        }
 
     # Safety check: only SELECT queries may run.
     if not sql.lower().startswith("select"):
-        return {"error": "Sirf SELECT query chalegi", "sql": sql}
+        return {"error": "Only SELECT queries are allowed", "sql": sql}
 
     # Run the SQL on the database.
     try:

@@ -1,6 +1,6 @@
-
 // Backend address: local in development, live URL after deploy.
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
+
 // Shape of table data returned by the backend.
 export type TableData = {
   columns: string[];
@@ -15,7 +15,7 @@ export type UploadResult = {
   preview: Record<string, string | number | null>[];
 };
 
-// Shape of the Hinglish question response. It also carries the generated SQL.
+// Shape of the AI question response. It also carries the generated SQL.
 export type AskResult = TableData & { sql: string };
 
 // Upload a CSV file to the backend.
@@ -29,7 +29,7 @@ export async function uploadCsv(file: File): Promise<UploadResult> {
 
   // If the backend sent an error, stop here instead of using bad data.
   if (!res.ok || data.error) {
-    throw new Error(data.error || "Upload nahi hua");
+    throw new Error(data.error || "Upload failed");
   }
   return data;
 }
@@ -45,12 +45,12 @@ export async function runQuery(sql: string): Promise<TableData> {
 
   // If the backend sent an error, stop here instead of using bad data.
   if (!res.ok || data.error) {
-    throw new Error(data.error || "Query nahi chali");
+    throw new Error(data.error || "Query failed");
   }
   return data;
 }
 
-// Ask a question in Hinglish. The backend AI converts it to SQL.
+// Ask a question in Hindi or English. The backend AI converts it to SQL.
 export async function askQuestion(question: string): Promise<AskResult> {
   const res = await fetch(`${API}/ask`, {
     method: "POST",
@@ -61,7 +61,7 @@ export async function askQuestion(question: string): Promise<AskResult> {
 
   // If the backend sent an error, stop here instead of using bad data.
   if (!res.ok || data.error) {
-    throw new Error(data.error || "Backend se sahi jawab nahi aaya");
+    throw new Error(data.error || "The backend did not return a valid answer");
   }
   return data;
 }
