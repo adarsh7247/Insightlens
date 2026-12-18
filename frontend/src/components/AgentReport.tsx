@@ -1,3 +1,5 @@
+"use client";
+
 import ResultChart from "@/components/ResultChart";
 import type { AgentResult, TableData } from "@/lib/api";
 
@@ -29,9 +31,54 @@ export default function AgentReport({ data }: { data: AgentResult }) {
     // Remove markdown stars the AI sometimes adds to the report.
     const cleanReport = data.report.replace(/\*\*/g, "");
 
+    // Download the full report as a text file.
+    function downloadReport() {
+        const lines = [
+            "InsightLens Agent Report",
+            "",
+            "Plan:",
+            ...data.plan.map((item, index) => `${index + 1}. ${item}`),
+            "",
+        ];
+        data.steps.forEach((step, index) => {
+            lines.push(`Step ${index + 1}. ${step.question}`);
+            lines.push(`SQL: ${step.sql}`);
+            if (step.error) {
+                lines.push(`Error: ${step.error}`);
+            } else {
+                step.rows.forEach((row) => {
+                    lines.push(
+                        Object.entries(row)
+                            .map(([key, value]) => `${key}: ${formatValue(value)}`)
+                            .join("  ·  "),
+                    );
+                });
+            }
+            lines.push("");
+        });
+        lines.push("Summary:");
+        lines.push(cleanReport);
+
+        const blob = new Blob([lines.join("\n")], { type: "text/plain" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "insightlens-agent-report.txt";
+        link.click();
+        URL.revokeObjectURL(url);
+    }
+
     return (
         <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-            <h2 className="font-semibold text-gray-900">Agent report</h2>
+            <div className="flex items-center justify-between">
+                <h2 className="font-semibold text-gray-900">Agent report</h2>
+                <button
+                    onClick={downloadReport}
+                    className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:border-emerald-500 hover:text-emerald-700"
+                >
+                    Download report
+                </button>
+            </div>
 
             {/* The plan the agent made before running anything. */}
             <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-gray-600">

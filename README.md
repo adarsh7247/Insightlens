@@ -23,7 +23,10 @@ verified.
 
 ## Features
 
-- CSV upload, stored in SQLite, with column names shown on screen
+- Multiple CSV files, each stored as its own SQLite table, with
+  column names shown on screen
+- Tables are joined automatically when a question needs two files,
+  like orders joined with customers to answer by state
 - Ask AI: questions in Hindi (Hinglish) or English, converted to
   SQL by AI
 - Agent mode: one big question is broken into 3 small questions,
@@ -38,6 +41,7 @@ verified.
 - Raw SQL mode for users who know SQL
 - Recent questions history, click to run a question again
 - Download any answer table as a CSV file
+- Download the full agent report as a text file
 - AI fallback: Gemini primary, Groq backup, plus a cache so
   repeated questions cost no API call
 - Tested on 20 Hinglish questions against a 16,091-row orders
@@ -118,7 +122,3 @@ python accuracy_test.py
 
 It asks 20 Hinglish questions and checks every answer.
 
-## Roadmap
-
-- Multiple CSV files with joins between them
-- Downloadable agent report

@@ -34,15 +34,14 @@ def _plan_prompt(question: str, schema: str) -> str:
     """Build the prompt that asks the AI for a 3-step plan."""
     return f"""You are a data analyst agent.
 
-Table name: data
-Schema:
 {schema}
 
 Main question: {question}
 
 Break the main question into exactly 3 small questions.
-Each small question must be answerable with one SQL query on this table.
-Use only columns from the schema.
+Each small question must be answerable with one SQL query.
+Tables can be joined on matching id columns when needed.
+Use only tables and columns from the schema.
 Write the 3 small questions in English, even if the main question is in Hindi.
 Never ask for the average of a date. Ask for days between two dates instead.
 
@@ -92,8 +91,6 @@ def fix_sql(question: str, schema: str, bad_sql: str, error: str) -> str:
     """Ask the AI to correct its own failed SQL, once."""
     prompt = f"""You are a SQL expert for SQLite.
 
-Table name: data
-Schema:
 {schema}
 
 Question: {question}
@@ -107,9 +104,10 @@ Error:
 Return only the corrected SQL query. No other text.
 Rules:
 - Only a SELECT query.
-- Use only columns from the schema.
+- Use only tables and columns from the schema.
+- When needed, JOIN tables on the matching id column.
 - Never take AVG, SUM, or any math directly on a date column.
 - For date differences in SQLite use julianday(date1) - julianday(date2).
-- If the needed column is truly not in the schema, return exactly: NO_COLUMN"""
+- If the needed column is truly not in any table, return exactly: NO_COLUMN"""
     cleaned = _ask_ai(prompt).strip()
     return cleaned.replace("```sql", "").replace("```", "").strip()

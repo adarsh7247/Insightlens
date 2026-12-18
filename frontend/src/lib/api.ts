@@ -1,4 +1,4 @@
-// Backend address: local in development, live URL after deploy.
+// Backend address: local in development.
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 // Shape of table data returned by the backend.
@@ -10,6 +10,7 @@ export type TableData = {
 // Shape of the CSV upload response.
 export type UploadResult = {
   filename: string;
+  table: string;
   rows: number;
   columns: string[];
   preview: Record<string, string | number | null>[];
@@ -65,6 +66,7 @@ export async function askQuestion(question: string): Promise<AskResult> {
   }
   return data;
 }
+
 // Shape of one agent step: question, its SQL, result rows, error.
 export type AgentStep = {
   question: string;

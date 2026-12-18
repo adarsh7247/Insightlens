@@ -18,8 +18,6 @@ def _prompt(question: str, schema: str) -> str:
     """Build the prompt that asks the AI to write one SQL query."""
     return f"""You are a SQL expert for SQLite.
 
-Table name: data
-Schema:
 {schema}
 
 Question: {question}
@@ -29,12 +27,16 @@ The question may be in Hindi, Hinglish, or English.
 Return only the SQL query. No other text.
 Rules:
 - Only a SELECT query.
-- Use only columns from the schema.
+- Use only tables and columns from the schema above.
+- Column names may differ from the question words. Match by meaning:
+  "state" can be customer_state, "city" can be customer_city.
+- When the answer needs columns from two tables, JOIN them on the
+  matching id column, like orders.customer_id = customers.customer_id.
 - Use the exact values shown in the schema, including letter case.
 - "Alag" or "unique" means COUNT(DISTINCT that column).
 - Never take AVG, SUM, or any math directly on a date column.
 - For date differences in SQLite use julianday(date1) - julianday(date2).
-- If the question needs a column that is not in the schema, return exactly: NO_COLUMN
+- Return NO_COLUMN only when no column in any table matches the meaning.
 - Never substitute a different column for the one asked.
 - Add LIMIT 100 when many rows can come back."""
 
