@@ -7,9 +7,9 @@ export type QueryMode = "ai" | "sql";
 
 // Example questions for AI mode.
 const AI_EXAMPLES = [
-  "How many orders were delivered?",
-  "How many payments were made by each payment method?",
-  "What is the highest payment value?",
+  "kitne order delivered hue?",
+  "har status ke kitne order hain?",
+  "sabse zyada order karne wale top 5 customer kaun hain?",
 ];
 
 // Example queries for SQL mode.
@@ -43,18 +43,17 @@ export default function QueryBox({
         <div className="flex rounded-lg bg-gray-100 p-1 text-xs font-medium">
           <button
             onClick={() => switchMode("ai")}
-            className={`rounded-md px-3 py-1.5 transition ${mode === "ai"
-              ? "bg-white text-gray-900 shadow-sm"
-              : "text-gray-500"
-              }`}
+            className={`rounded-md px-3 py-1.5 transition ${
+              mode === "ai" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500"
+            }`}
           >
-            Ask AI          </button>
+            Ask AI
+          </button>
           <button
             onClick={() => switchMode("sql")}
-            className={`rounded-md px-3 py-1.5 transition ${mode === "sql"
-              ? "bg-white text-gray-900 shadow-sm"
-              : "text-gray-500"
-              }`}
+            className={`rounded-md px-3 py-1.5 transition ${
+              mode === "sql" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500"
+            }`}
           >
             SQL
           </button>
@@ -62,20 +61,17 @@ export default function QueryBox({
       </div>
       <p className="mt-1 text-sm text-gray-500">
         {mode === "ai"
-          ? "Ask in your own language, AI will write the SQL"
+          ? "Hindi or English, AI writes the SQL"
           : "Write SQL directly, no AI needed"}
       </p>
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={4}
-        className={`mt-4 w-full rounded-lg border border-gray-300 bg-gray-50 p-3 text-sm text-gray-900 outline-none focus:border-emerald-600 focus:bg-white ${mode === "sql" ? "font-mono" : ""
-          }`}
-        placeholder={
-          mode === "ai"
-            ? "How many orders were delivered?"
-            : "SELECT * FROM data LIMIT 5"
-        }
+        className={`mt-4 w-full rounded-lg border border-gray-300 bg-gray-50 p-3 text-sm text-gray-900 outline-none focus:border-emerald-600 focus:bg-white ${
+          mode === "sql" ? "font-mono" : ""
+        }`}
+        placeholder={mode === "ai" ? AI_EXAMPLES[0] : SQL_EXAMPLES[1]}
       />
       <div className="mt-3 flex flex-wrap gap-2">
         {examples.map((ex) => (

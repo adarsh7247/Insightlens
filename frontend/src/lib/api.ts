@@ -65,3 +65,33 @@ export async function askQuestion(question: string): Promise<AskResult> {
   }
   return data;
 }
+// Shape of one agent step: question, its SQL, result rows, error.
+export type AgentStep = {
+  question: string;
+  sql: string;
+  rows: Record<string, string | number | null>[];
+  error: string;
+};
+
+// Shape of the full agent response: plan, steps, and report.
+export type AgentResult = {
+  plan: string[];
+  steps: AgentStep[];
+  report: string;
+};
+
+// Ask a big question. The agent plans, runs steps, and reports.
+export async function askAgent(question: string): Promise<AgentResult> {
+  const res = await fetch(`${API}/agent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question }),
+  });
+  const data = await res.json();
+
+  // If the backend sent an error, stop here instead of using bad data.
+  if (!res.ok || data.error) {
+    throw new Error(data.error || "The agent did not return an answer");
+  }
+  return data;
+}
