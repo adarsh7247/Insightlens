@@ -1,8 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routes import ask, query, upload
-
+from routes import agent, ask, query, upload
 # Create the FastAPI application.
 app = FastAPI(title="InsightLens API")
 
@@ -18,7 +17,7 @@ app.add_middleware(
 app.include_router(upload.router)  # POST /upload - CSV upload
 app.include_router(query.router)   # POST /query  - raw SQL
 app.include_router(ask.router)     # POST /ask    - Hinglish question
-
+app.include_router(agent.router)  # POST /agent
 
 # Health check: open http://127.0.0.1:8000 to see this message.
 @app.get("/")
