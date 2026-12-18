@@ -46,8 +46,10 @@ export default function ResultChart({ data }: { data: TableData }) {
     // First column is the label, second column is the number.
     const [labelCol, valueCol] = data.columns;
 
-    // Keep only numeric rows and sort the biggest value first.
+    // Keep only rows with a real number. Empty values are not zero,
+    // so they must not enter the chart.
     const points = data.rows
+        .filter((row) => row[valueCol] !== null && row[valueCol] !== "")
         .map((row) => ({
             label: String(row[labelCol]),
             value: Number(row[valueCol]),
