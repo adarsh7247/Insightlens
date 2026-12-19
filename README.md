@@ -25,6 +25,8 @@ verified.
 
 ![InsightLens demo](demo.gif)
 
+[Watch the full demo video](https://github.com/user-attachments/assets/ba7bde66-ae48-44d4-8a40-df2c0bd1d45d)
+
 ## Features
 
 - Multiple CSV files, each stored as its own SQLite table, with
