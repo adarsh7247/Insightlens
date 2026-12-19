@@ -13,6 +13,10 @@ answer table + bar chart.
 the agent breaks it into 3 small questions, runs each one with its
 own chart, and writes a summary in the same language you asked in.
 
+## Demo
+
+![InsightLens demo](demo.gif)
+
 ## The problem
 
 A manager needs a small data answer but does not know SQL. They ask
@@ -33,92 +37,54 @@ verified.
   each answered with SQL and a chart, then joined into a report
   in the same language as the question
 - Charts for grouped results: bar, line, and pie views with an
-  insight line
-- Honest answers: if the column asked for is not in the data, the
-  app says so instead of guessing a different column
-- Read-only safety: only SELECT queries can run, data cannot be
-  changed
-- Raw SQL mode for users who know SQL
-- Recent questions history, click to run a question again
-- Download any answer table as a CSV file
-- Download the full agent report as a text file
-- AI fallback: Gemini primary, Groq backup, plus a cache so
-  repeated questions cost no API call
-- Tested on 20 Hinglish questions against a 16,091-row orders
-  dataset: 20/20 correct answers
-
-## Tech stack
-
-- Frontend: Next.js + TypeScript + Tailwind CSS + Recharts
-- Backend: FastAPI (Python), clean separated routes and services
-- Database: SQLite
-- AI: Google Gemini (primary), Groq (fallback)
+  automatic chart-type recommendation
+- Safe SQL only: the AI can only read data (SELECT), never change it
+- A "Explain" view showing the exact SQL behind every answer
 
 ## How it works
 
-Ask AI (one question, one SQL):
-
 ```
-User question (Hindi/English)
-        ↓
-Backend sends question + column names to the AI (never the full data)
-        ↓
-AI returns one SELECT query
-        ↓
-Backend checks it is read-only, then runs it on SQLite
-        ↓
-Answer shown as table + chart, SQL available under "Show SQL"
+Question (Hindi / English)
+    -> AI writes SQL (Groq Llama 3.3)
+    -> safety check: SELECT only
+    -> runs on your CSV (SQLite)
+    -> table + chart + plain-language answer
+
+Agent mode:
+Big question -> plan 3 sub-questions -> run each (SQL + chart)
+             -> final report in the question's language
 ```
 
-Agent (one big question):
+## Tech stack
 
-```
-Big question
-        ↓
-AI makes a plan of 3 small questions
-        ↓
-Each small question becomes SQL and runs, with its own chart
-        ↓
-If a step fails, the AI sees its mistake and fixes the SQL once
-        ↓
-AI writes a report from the findings, in the question's language
-```
+- Backend: Python, FastAPI, SQLite
+- AI: Groq (Llama 3.3 70B)
+- Frontend: HTML, CSS, vanilla JavaScript, Chart.js
 
 ## Run locally
 
-Backend:
-
 ```bash
 cd backend
-python -m pip install -r requirements.txt
-python -m uvicorn main:app --reload
+pip install fastapi uvicorn python-multipart groq python-dotenv
 ```
 
-Create `backend/.env` with your own keys:
+Create `backend/.env` with your free Groq key (console.groq.com):
 
 ```
-GEMINI_API_KEY=your_key_here
 GROQ_API_KEY=your_key_here
 ```
 
-Frontend:
-
 ```bash
-cd frontend
-npm install
-npm run dev
+uvicorn main:app --reload
 ```
 
-Open http://localhost:3000
+Then open `frontend/index.html` in your browser, upload a CSV
+(for example the Olist e-commerce dataset from Kaggle), and ask:
 
-## Accuracy test
+> "har state me kitne order hain?"
 
-With the backend running and `orders.csv` uploaded:
+## Status
 
-```bash
-cd backend
-python accuracy_test.py
-```
-
-It asks 20 Hinglish questions and checks every answer.
-
+Working end to end: multi-file upload with automatic joins,
+Hinglish questions, agent mode with multi-step reports, charts,
+and read-only SQL safety checks.
